@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduStream Pro | Advanced LMS</title>
+    <style>
+        :root {
+            --primary: #2c3e50; --secondary: #3498db; --success: #27ae60;
+            --danger: #e74c3c; --light: #f4f7f6; --dark: #1a252f;
+        }
+
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; margin: 0; background-color: var(--light); color: #333; line-height: 1.6; }
+        
+        /* Navigation */
+        nav { background: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: -1px; cursor: pointer; }
+        .nav-links button { background: none; border: none; padding: 10px 15px; cursor: pointer; font-weight: 600; color: var(--primary); transition: 0.3s; }
+        .nav-links button:hover { color: var(--secondary); }
+        .btn-cta { background: var(--secondary) !important; color: white !important; border-radius: 5px; padding: 10px 20px !important; }
+
+        /* Sections & Layout */
+        .hero { background: linear-gradient(135deg, var(--primary), var(--dark)); color: white; padding: 80px 20px; text-align: center; border-radius: 0 0 50px 50px; }
+        .container { max-width: 1100px; margin: -50px auto 50px; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        /* Stats & Tables */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .stat-card h2 { font-size: 2.2rem; color: var(--secondary); margin: 0; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+
+        /* UI Elements */
+        .badge { font-size: 11px; padding: 4px 10px; border-radius: 50px; color: white; text-transform: uppercase; font-weight: bold; }
+        .badge-teacher { background: var(--danger); }
+        .badge-student { background: var(--secondary); }
+        .hidden { display: none; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn-submit { background: var(--success); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* Media */
+        .media-box { margin-top: 15px; border-radius: 8px; overflow: hidden; background: #000; }
+        .media-box img, .media-box video { width: 100%; display: block; }
+        .pdf-link { display: inline-block; background: #e74c3c; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo" onclick="navigate('home')">EduStream</div>
+    <div class="nav-links">
+        <button onclick="navigate('home')">Home</button>
+        <button onclick="navigate('library')">Library</button>
+        <button onclick="navigate('members')">Members</button>
+        <button onclick="navigate('upload')" class="btn-cta">Upload</button>
+        <button id="logout-btn" class="hidden" onclick="logout()" style="color:var(--danger)">Logout</button>
+    </div>
+</nav>
+
+<section id="sec-home">
+    <div class="hero">
+        <h1 id="welcome-text">Advance Your Learning</h1>
+        <p>A unified portal for students and educators to share resources.</p>
+        <div id="home-guest-actions" style="margin-top: 25px;">
+            <button onclick="openAuth(true)" style="padding: 12px 25px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold;">Login</button>
+            <button onclick="openAuth(false)" style="padding: 12px 25px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; background: var(--success); color: white; margin-left: 10px;">Register</button>
+        </div>
+    </div>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card"><h2 id="stat-notes">0</h2><p>Resources</p></div>
+            <div class="stat-card"><h2 id="stat-users">0</h2><p>Members</p></div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <section id="sec-auth" class="hidden">
+        <div class="card" style="max-width: 400px; margin: auto;">
+            <h2 id="auth-title">Login</h2>
+            <input type="text" id="auth-u" placeholder="Username">
+            <input type="password" id="auth-p" placeholder="Password">
+            <div id="reg-fields" class="hidden">
+                <select id="auth-r"><option value="Student">Student</option><option value="Teacher">Teacher</option></select>
+            </div>
+            <button class="btn-submit" onclick="handleAuth()" id="auth-btn">Sign In</button>
+            <p id="auth-msg" style="text-align:center;"></p>
+            <p onclick="toggleAuthMode()" style="text-align:center; cursor:pointer; color:var(--secondary); font-size:14px;">Switch Login/Register</p>
+        </div>
+    </section>
+
+    <section id="sec-upload" class="hidden">
+        <div class="card">
+            <h2>Upload Content (Max 500MB)</h2>
+            <input type="text" id="up-topic" placeholder="Topic Name">
+            <textarea id="up-body" rows="3" placeholder="Description..."></textarea>
+            <input type="file" id="up-file" accept="image/*,video/*,application/pdf">
+            <button class="btn-submit" onclick="submitResource()">Publish Resource</button>
+            <p id="up-status" style="text-align:center; margin-top:10px;"></p>
+        </div>
+    </section>
+
+    <section id="sec-library" class="hidden">
+        <h2>Study Library</h2>
+        <div id="library-grid"></div>
+    </section>
+
+    <section id="sec-members" class="hidden">
+        <div class="card">
+            <h2>Active Members</h2>
+            <table>
+                <thead>
+                    <tr><th>Member</th><th>Role</th><th>Resources</th><th>Status</th></tr>
+                </thead>
+                <tbody id="member-list"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    let USERS = JSON.parse(localStorage.getItem('edu_users')) || [];
+    let NOTES = JSON.parse(localStorage.getItem('edu_notes')) || [];
+    let USER_SESSION = null;
+    let isLoginMode = true;
+
+    function navigate(view) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`sec-${view}`).classList.remove('hidden');
+        if(view === 'home') updateStats();
+        if(view === 'library') renderLibrary();
+        if(view === 'members') renderMembers();
+    }
+
+    /* Auth Logic */
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? "Login" : "Register";
+        document.getElementById('reg-fields').classList.toggle('hidden', isLoginMode);
+    }
+
+    function openAuth(login) {
+        isLoginMode = login;
+        toggleAuthMode(); toggleAuthMode(); // Refresh UI
+        navigate('auth');
+    }
+
+    function handleAuth() {
+        const u = document.getElementById('auth-u').value.trim();
+        const p = document.getElementById('auth-p').value.trim();
+        const r = document.getElementById('auth-r').value;
+        const msg = document.getElementById('auth-msg');
+
+        const user = USERS.find(x => x.username.toLowerCase() === u.toLowerCase());
+
+        if (isLoginMode) {
+            if (!user) { msg.innerText = "❌ User not found"; msg.style.color="red"; }
+            else if (user.password !== p) { msg.innerText = "❌ Wrong password"; msg.style.color="red"; }
+            else { USER_SESSION = user; loginSuccess(); }
+        } else {
+            if (user) { msg.innerText = "❌ Username taken"; msg.style.color="red"; }
+            else {
+                USERS.push({ username: u, password: p, role: r });
+                localStorage.setItem('edu_users', JSON.stringify(USERS));
+                msg.innerText = "✅ Registered! Please login.";
+                toggleAuthMode();
+            }
+        }
+    }
+
+    function loginSuccess() {
+        document.getElementById('welcome-text').innerText = `Hello, ${USER_SESSION.username}!`;
+        document.getElementById('home-guest-actions').classList.add('hidden');
+        document.getElementById('logout-btn').classList.remove('hidden');
+        navigate('home');
+    }
+
+    function logout() { location.reload(); }
+
+    /* Resource & Media */
+    async function submitResource() {
+        if (!USER_SESSION) return alert("Please login!");
+        const topic = document.getElementById('up-topic').value;
+        const body = document.getElementById('up-body').value;
+        const fileInput = document.getElementById('up-file');
+        const status = document.getElementById('up-status');
+
+        let fileData = null, fileType = null, fileName = "";
+        if (fileInput.files[0]) {
+            const file = fileInput.files[0];
+            if (file.size > 500 * 1024 * 1024) return alert("Too large!");
+            status.innerText = "Processing...";
+            fileType = file.type; fileName = file.name;
+            fileData = await new Promise(res => {
+                const r = new FileReader(); r.readAsDataURL(file); r.onload = () => res(r.result);
+            });
+        }
+
+        NOTES.push({ topic, body, file: fileData, type: fileType, name: fileName, author: USER_SESSION.username, role: USER_SESSION.role });
+        localStorage.setItem('edu_notes', JSON.stringify(NOTES));
+        status.innerText = "✅ Published!";
+        setTimeout(() => navigate('library'), 1000);
+    }
+
+    function renderLibrary() {
+        const grid = document.getElementById('library-grid');
+        grid.innerHTML = "";
+        NOTES.slice().reverse().forEach(n => {
+            let media = "";
+            if (n.file) {
+                if (n.type.startsWith('image')) media = `<img src="${n.file}">`;
+                else if (n.type.startsWith('video')) media = `<video controls><source src="${n.file}"></video>`;
+                else media = `<a href="${n.file}" download="${n.name}" class="pdf-link">📄 Download Document</a>`;
+            }
+            grid.innerHTML += `<div class="card"><span class="badge ${n.role === 'Teacher' ? 'badge-teacher' : 'badge-student'}">${n.role}</span><h3>${n.topic}</h3><p>${n.body}</p><div class="media-box">${media}</div></div>`;
+        });
+    }
+
+    /* Members Logic */
+    function renderMembers() {
+        const list = document.getElementById('member-list');
+        list.innerHTML = "";
+        USERS.forEach(u => {
+            const count = NOTES.filter(n => n.author === u.username).length;
+            list.innerHTML += `<tr><td>${u.username}</td><td><span class="badge ${u.role === 'Teacher' ? 'badge-teacher' : 'badge-student'}">${u.role}</span></td><td>${count} Items</td><td><span style="color:green">● Active</span></td></tr>`;
+        });
+    }
+
+    function updateStats() {
+        document.getElementById('stat-notes').innerText = NOTES.length;
+        document.getElementById('stat-users').innerText = USERS.length;
+    }
+
+    updateStats();
+</script>
+</body>
+</html>
